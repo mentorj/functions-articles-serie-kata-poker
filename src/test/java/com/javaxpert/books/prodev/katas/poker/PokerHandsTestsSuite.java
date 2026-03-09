@@ -123,16 +123,39 @@ public class PokerHandsTestsSuite {
     }
 
     @Test
-    void whenEvaluatingGivenBasicPairHandThenAPairShouldBeDetected(){
+    void whenEvaluatingForPairGivenBasicPairHandThenAPairShouldBeDetected(){
         HandChecker checker = new HandChecker();
         assertThat(checker.evalHandForPair(basicPairHand))
                 .isEqualTo(Option.of(HandRanking.PAIR));
     }
 
     @Test
-    void whenEvaluatingGivenHighCardHandThenNoPairShouldBeDetected(){
+    void whenEvaluatingForPairGivenHighCardHandThenNoPairShouldBeDetected(){
         HandChecker checker = new HandChecker();
         VavrAssertions.assertThat(checker.evalHandForPair(fooHand))
                 .isNotEqualTo(Some(HandRanking.PAIR));
+    }
+
+    @Test
+    void whenEvaluatingForPairGivenThreeOfKindHandThenNoPairShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandForPair(threeOfAKindHand))
+                .isNotEqualTo(Some(HandRanking.PAIR));
+    }
+
+    @Test
+    void whenEvaluatingForThreeOfAkindGivenHandWithThreeOfAKindThenAThreedOfAkindShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(
+                checker.evalHandForThreeAKind(threeOfAKindHand))
+                .isEqualTo(Option.of(HandRanking.THREE_OF_A_KIND));
+    }
+
+    @Test
+    void whenEvaluatingForThreeOfAkindGivenHandWithoutThreeOfAKindThenAThreedOfAkindShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(
+                        checker.evalHandForThreeAKind(fooHand))
+                .isNotEqualTo(Option.of(HandRanking.THREE_OF_A_KIND));
     }
 }
