@@ -1,13 +1,15 @@
 package com.javaxpert.books.prodev.katas.poker;
 
 import io.vavr.control.Option;
+import org.assertj.vavr.api.VavrAssertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static io.vavr.API.Some;
+import static org.assertj.vavr.api.VavrAssertions.assertThat;
 
 /**
  * tests suite for poker hands evaluation
@@ -127,4 +129,10 @@ public class PokerHandsTestsSuite {
                 .isEqualTo(Option.of(HandRanking.PAIR));
     }
 
+    @Test
+    void whenEvaluatingGivenHighCardHandThenNoPairShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandForPair(fooHand))
+                .isNotEqualTo(Some(HandRanking.PAIR));
+    }
 }
