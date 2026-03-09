@@ -4,16 +4,19 @@ import io.vavr.control.Option;
 
 public class HandChecker {
     public Option<HandRanking> evalHandForPair(Hand basicPairHand) {
-        return  basicPairHand.getCards()
-                .groupBy(c -> c.getRank())
-                .filter((rank, cards) -> cards.size()==2)
-                .size()==1? Option.of(HandRanking.PAIR): Option.none();
+        return filterCardsByColorAndGroupSize(basicPairHand,
+                2,HandRanking.PAIR);
     }
 
     public Option<HandRanking> evalHandForThreeAKind(Hand threeOfAKindHand) {
-        return threeOfAKindHand.getCards()
+        return filterCardsByColorAndGroupSize(threeOfAKindHand,
+                3,HandRanking.THREE_OF_A_KIND);
+    }
+
+    private Option<HandRanking>  filterCardsByColorAndGroupSize(Hand targetHand,int groupSize,HandRanking returnedRank) {
+        return targetHand.getCards()
                 .groupBy(c->c.getRank())
-                .filter((rank, cards) -> cards.size()==3)
-                .size()==1 ?Option.of(HandRanking.THREE_OF_A_KIND) : Option.none();
+                .filter((rank, cards) -> cards.size()==groupSize)
+                .size()==1?Option.of(returnedRank): Option.none();
     }
 }
