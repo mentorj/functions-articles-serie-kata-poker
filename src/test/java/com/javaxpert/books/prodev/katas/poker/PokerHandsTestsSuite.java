@@ -204,4 +204,20 @@ public class PokerHandsTestsSuite {
         VavrAssertions.assertThat(checker.evalHandForFull(twoPairsHand))
                 .isNotEqualTo(Some(HandRanking.FULL_HOUSE));
     }
+
+    @Test
+    void whenEvaluationForFlushGivenHandWithFlushThenFlushShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandForFlush(flushHand))
+                .isEqualTo(Some(HandRanking.FLUSH));
+    }
+
+    @Test
+    void whenEvaluationForFlushGivenHandWithoutFlushThenFlushShouldNotBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandForFlush(fooHand))
+                .isNotEqualTo(Some(HandRanking.FLUSH));
+        VavrAssertions.assertThat(checker.evalHandForFlush(twoPairsHand))
+                .isNotEqualTo(Some(HandRanking.FLUSH));
+    }
 }

@@ -47,4 +47,11 @@ public class HandChecker {
                         Case($(), Option.none())
                 );
     }
+
+    public Option<HandRanking> evalHandForFlush(Hand targetHand) {
+        return targetHand.getCards()
+                .groupBy(c->c.getColor())
+                .filter((color, cards) ->cards.size()==5 )
+                .size()==1? Option.of(HandRanking.FLUSH): Option.none();
+    }
 }
