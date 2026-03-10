@@ -48,6 +48,9 @@ public class PokerHandsTestsSuite {
     private static final List<Card> royalFlush = new ArrayList<>(5);
     private static Hand royalFlushHand;
 
+    private static final List<Card> straightWithAceHigherCard = new ArrayList<>(5);
+    private static Hand straightWithAceHigherCardHand;
+
     @BeforeAll
     static void setupTests(){
         fooCards.add(new Card(Rank.FIVE,Color.DIAMOND));
@@ -106,6 +109,13 @@ public class PokerHandsTestsSuite {
         straight.add(new Card(Rank.TEN,Color.HEART));
         straight.add(new Card(Rank.JACK,Color.DIAMOND));
         straightHand=new Hand(straight);
+
+        straightWithAceHigherCard.add(new Card(Rank.TEN,Color.TREFLE));
+        straightWithAceHigherCard.add(new Card(Rank.JACK,Color.HEART));
+        straightWithAceHigherCard.add(new Card(Rank.QUEEN,Color.TREFLE));
+        straightWithAceHigherCard.add(new Card(Rank.KING,Color.TREFLE));
+        straightWithAceHigherCard.add(new Card(Rank.ACE,Color.TREFLE));
+        straightWithAceHigherCardHand=new Hand(straightWithAceHigherCard);
 
         spadeStraight.add(new Card(Rank.FIVE,Color.SPADE));
         spadeStraight.add(new Card(Rank.SIX,Color.SPADE));
@@ -225,6 +235,13 @@ public class PokerHandsTestsSuite {
     void whenEvaluatingForStraightGivenABasicStraightThenStraightShouldBeDetected(){
         HandChecker checker = new HandChecker();
         VavrAssertions.assertThat(checker.evalForStraight(straightHand))
+                .isEqualTo(Some(HandRanking.STRAIGHT));
+    }
+
+    @Test
+    void whenEvaluatingForStraightGivenAStraightWithAceAsHighCardThenStraightShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalForStraight(straightWithAceHigherCardHand))
                 .isEqualTo(Some(HandRanking.STRAIGHT));
     }
 
