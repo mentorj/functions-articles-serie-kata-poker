@@ -187,4 +187,21 @@ public class PokerHandsTestsSuite {
         VavrAssertions.assertThat(checker.evalHandFor2Pairs(basicPairHand))
                 .isNotEqualTo(Some(HandRanking.DOUBLE_PAIR));
     }
+
+    @Test
+    void whenEvaluatingForFullGivenHandWithFullCardsThenFullHandShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandForFull(fullHouseHand))
+                .isEqualTo(Some(HandRanking.FULL_HOUSE));
+    }
+
+
+    @Test
+    void whenEvaluatingForFullGivenHandWithoutFullCardsThenFullHandShouldNotBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandForFull(fooHand))
+                .isNotEqualTo(Some(HandRanking.FULL_HOUSE));
+        VavrAssertions.assertThat(checker.evalHandForFull(twoPairsHand))
+                .isNotEqualTo(Some(HandRanking.FULL_HOUSE));
+    }
 }

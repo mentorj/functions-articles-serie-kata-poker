@@ -1,6 +1,10 @@
 package com.javaxpert.books.prodev.katas.poker;
 
+import io.vavr.Tuple;
+import io.vavr.Tuple2;
 import io.vavr.control.Option;
+import static io.vavr.API.*;
+import static io.vavr.Patterns.$Tuple2;
 
 public class HandChecker {
     public Option<HandRanking> evalHandForPair(Hand basicPairHand) {
@@ -31,5 +35,16 @@ public class HandChecker {
 
     public Option<HandRanking> evalHandFor2Pairs(Hand targetHand) {
         return filterCardsByColorAndGroupSizeWithOccurences(targetHand,2,HandRanking.DOUBLE_PAIR,2);
+    }
+
+    public Option<HandRanking> evalHandForFull(Hand targetHand) {
+        HandChecker checker = new HandChecker();
+        var eval1 = checker.evalHandForPair(targetHand);
+        var eval2 = checker.evalHandForThreeAKind(targetHand);
+        Tuple2<Option<HandRanking>,Option<HandRanking>> result = Tuple.of(eval1, eval2);
+        return Match(result).of(
+                Case($Tuple2($(Some(HandRanking.PAIR)), $(Some(HandRanking.THREE_OF_A_KIND))), Option.of(HandRanking.FULL_HOUSE)),
+                        Case($(), Option.none())
+                );
     }
 }
