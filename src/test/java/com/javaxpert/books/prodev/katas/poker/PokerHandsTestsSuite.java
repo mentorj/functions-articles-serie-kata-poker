@@ -172,4 +172,19 @@ public class PokerHandsTestsSuite {
         VavrAssertions.assertThat(checker.evalHandForFourAkind(fooHand))
                 .isNotEqualTo(Option.of(HandRanking.FOUR_OF_A_KIND));
     }
+
+    @Test
+    void whenEvaluatingDoublePairsGivenHandWith2PairsThen2PairsShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandFor2Pairs(twoPairsHand))
+                .isEqualTo(Some(HandRanking.DOUBLE_PAIR));
+    }
+
+
+    @Test
+    void whenEvaluatingDoublePairsGivenHandWithout2PairsThen2PairsShouldNotBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandFor2Pairs(basicPairHand))
+                .isNotEqualTo(Some(HandRanking.DOUBLE_PAIR));
+    }
 }
