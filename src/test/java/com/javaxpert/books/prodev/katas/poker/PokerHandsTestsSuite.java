@@ -158,4 +158,18 @@ public class PokerHandsTestsSuite {
                         checker.evalHandForThreeAKind(fooHand))
                 .isNotEqualTo(Option.of(HandRanking.THREE_OF_A_KIND));
     }
+
+    @Test
+    void whenEvaluatingFourAKindGivenHandWithFourAKindThenAFourKindShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandForFourAkind(fourAKindHand))
+                .isEqualTo(Option.of(HandRanking.FOUR_OF_A_KIND));
+    }
+
+    @Test
+    void whenEvaluatingFourAKindGivenHandWithoutFourAKindThenAFourKindShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalHandForFourAkind(fooHand))
+                .isNotEqualTo(Option.of(HandRanking.FOUR_OF_A_KIND));
+    }
 }
