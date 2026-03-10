@@ -54,4 +54,16 @@ public class HandChecker {
                 .filter((color, cards) ->cards.size()==5 )
                 .size()==1? Option.of(HandRanking.FLUSH): Option.none();
     }
+
+    public Option<HandRanking> evalForStraight(Hand targetHand) {
+
+        boolean cardsInSequence = false;
+        var ranksSorted = targetHand.getCards()
+                .map(card -> card.getRank())
+                .sortBy(rank -> rank.ordinal());
+        cardsInSequence =  (ranksSorted.max().get().ordinal() - ranksSorted.min().get().ordinal() == 4);
+
+
+        return cardsInSequence ? Option.of(HandRanking.STRAIGHT): Option.none();
+    }
 }

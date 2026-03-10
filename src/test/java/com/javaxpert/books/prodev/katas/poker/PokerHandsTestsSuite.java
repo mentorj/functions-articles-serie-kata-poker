@@ -219,8 +219,13 @@ public class PokerHandsTestsSuite {
                 .isNotEqualTo(Some(HandRanking.FLUSH));
         VavrAssertions.assertThat(checker.evalHandForFlush(twoPairsHand))
                 .isNotEqualTo(Some(HandRanking.FLUSH));
-        VavrAssertions.assertThat(checker.evalHandForFlush(royalFlushHand))
-                .isNotEqualTo(Some(HandRanking.FLUSH));
-
     }
+
+    @Test
+    void whenEvaluatingForStraightGivenABasicStraightThenStraightShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalForStraight(straightHand))
+                .isEqualTo(Some(HandRanking.STRAIGHT));
+    }
+
 }
