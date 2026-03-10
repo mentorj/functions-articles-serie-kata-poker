@@ -57,13 +57,25 @@ public class HandChecker {
 
     public Option<HandRanking> evalForStraight(Hand targetHand) {
 
-        boolean cardsInSequence = false;
+        boolean cardsInSequenceStandardSort = false;
         var ranksSorted = targetHand.getCards()
                 .map(card -> card.getRank())
                 .sortBy(rank -> rank.ordinal());
-        cardsInSequence =  (ranksSorted.max().get().ordinal() - ranksSorted.min().get().ordinal() == 4);
+        cardsInSequenceStandardSort =  (ranksSorted.max().get().ordinal() - ranksSorted.min().get().ordinal() == 4);
 
+        var ranksSortedWithAceGreatest = targetHand.getCards()
+                .map(Card::getRank)
+                .map( rank -> {
+                    if(rank.equals( Rank.ACE)){
+                        System.out.println("Ace detected changing value");
+                        return Rank.KING.ordinal()+1;
+                    }
+                    else
+                        return rank.ordinal();
 
-        return cardsInSequence ? Option.of(HandRanking.STRAIGHT): Option.none();
+                })
+                ;
+        var  cardsInSequenceAceGreatest = (ranksSortedWithAceGreatest.max().get() - ranksSortedWithAceGreatest.min().get())==4 ;
+        return (cardsInSequenceStandardSort||cardsInSequenceAceGreatest) ? Option.of(HandRanking.STRAIGHT): Option.none();
     }
 }
