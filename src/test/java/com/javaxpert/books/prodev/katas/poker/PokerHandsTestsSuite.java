@@ -219,5 +219,8 @@ public class PokerHandsTestsSuite {
                 .isNotEqualTo(Some(HandRanking.FLUSH));
         VavrAssertions.assertThat(checker.evalHandForFlush(twoPairsHand))
                 .isNotEqualTo(Some(HandRanking.FLUSH));
+        VavrAssertions.assertThat(checker.evalHandForFlush(royalFlushHand))
+                .isNotEqualTo(Some(HandRanking.FLUSH));
+
     }
 }
