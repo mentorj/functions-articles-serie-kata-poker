@@ -78,4 +78,34 @@ public class HandChecker {
         var  cardsInSequenceAceGreatest = (ranksSortedWithAceGreatest.max().get() - ranksSortedWithAceGreatest.min().get())==4 ;
         return (cardsInSequenceStandardSort||cardsInSequenceAceGreatest) ? Option.of(HandRanking.STRAIGHT): Option.none();
     }
+
+    public Option<HandRanking> evalForStraightFlush(Hand targetHand) {
+
+        boolean sameColor = targetHand.getCards()
+                .groupBy(Card::getColor)
+                .filter((color, cards) -> cards.size()==5)
+                .size()==1;
+        boolean cardsInSequenceStandardSort = false;
+        var ranksSorted = targetHand.getCards()
+                .map(card -> card.getRank())
+                .sortBy(rank -> rank.ordinal());
+        cardsInSequenceStandardSort =  (ranksSorted.max().get().ordinal() - ranksSorted.min().get().ordinal() == 4);
+
+        var ranksSortedWithAceGreatest = targetHand.getCards()
+                .map(Card::getRank)
+                .map( rank -> {
+                    if(rank.equals( Rank.ACE)){
+                        System.out.println("Ace detected changing value");
+                        return Rank.KING.ordinal()+1;
+                    }
+                    else
+                        return rank.ordinal();
+
+                })
+                ;
+        var  cardsInSequenceAceGreatest = (ranksSortedWithAceGreatest.max().get() - ranksSortedWithAceGreatest.min().get())==4 ;
+
+        System.out.println("straight  flush :  sameColor="+ sameColor + " Seq std sort= "+ cardsInSequenceStandardSort + "ace  greatest sort = "+ cardsInSequenceAceGreatest);
+        return ((cardsInSequenceStandardSort||cardsInSequenceAceGreatest) && sameColor) ? Option.of(HandRanking.STRAIGHT_FLUSH): Option.none();
+    }
 }

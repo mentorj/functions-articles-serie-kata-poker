@@ -245,4 +245,18 @@ public class PokerHandsTestsSuite {
                 .isEqualTo(Some(HandRanking.STRAIGHT));
     }
 
+    @Test
+    void whenEvaluatingStraightFlushGivenAStraightFlushThenStraightFlushShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalForStraightFlush(spadeStraightHand))
+                .isEqualTo(Some(HandRanking.STRAIGHT_FLUSH));
+    }
+
+    @Test
+    void whenEvaluatingStraightFlushGivenAStraightFlushThenStraightFlushShouldNotBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalForStraightFlush(straightWithAceHigherCardHand))
+                .isNotEqualTo(Some(HandRanking.STRAIGHT_FLUSH));
+    }
+
 }

@@ -9,5 +9,6 @@ public enum HandRanking {
     FLUSH,
     STRAIGHT,
     FULL_HOUSE,
+    STRAIGHT_FLUSH,
     ROYAL_FLUSH
 }
