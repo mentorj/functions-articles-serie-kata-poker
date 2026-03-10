@@ -4,32 +4,32 @@ import io.vavr.control.Option;
 
 public class HandChecker {
     public Option<HandRanking> evalHandForPair(Hand basicPairHand) {
-        return filterCardsByColorAndGroupSize(basicPairHand,
-                2,HandRanking.PAIR);
+        return filterCardsByColorAndGroupSizeWithOccurences(basicPairHand,
+                2,HandRanking.PAIR,1);
     }
 
     public Option<HandRanking> evalHandForThreeAKind(Hand threeOfAKindHand) {
-        return filterCardsByColorAndGroupSize(threeOfAKindHand,
-                3,HandRanking.THREE_OF_A_KIND);
+        return filterCardsByColorAndGroupSizeWithOccurences(threeOfAKindHand,
+                3,HandRanking.THREE_OF_A_KIND,1);
     }
 
     public Option<HandRanking> evalHandForFourAkind(Hand targetHand) {
-        return filterCardsByColorAndGroupSize(targetHand,4,HandRanking.FOUR_OF_A_KIND);
+        return filterCardsByColorAndGroupSizeWithOccurences(targetHand,4,HandRanking.FOUR_OF_A_KIND,1);
     }
 
 
 
-    private Option<HandRanking>  filterCardsByColorAndGroupSize(Hand targetHand,int groupSize,HandRanking returnedRank) {
+    private Option<HandRanking> filterCardsByColorAndGroupSizeWithOccurences(Hand targetHand,
+                                                                             int groupSize,
+                                                                             HandRanking returnedRank,
+                                                                             int nbOccurences) {
         return targetHand.getCards()
                 .groupBy(c->c.getRank())
                 .filter((rank, cards) -> cards.size()==groupSize)
-                .size()==1?Option.of(returnedRank): Option.none();
+                .size()==nbOccurences?Option.of(returnedRank): Option.none();
     }
 
     public Option<HandRanking> evalHandFor2Pairs(Hand targetHand) {
-        return targetHand.getCards()
-                .groupBy(c->c.getRank())
-                .filter((rank, cards) -> cards.size()==2)
-                .size()==2?Option.of(HandRanking.DOUBLE_PAIR): Option.none();
+        return filterCardsByColorAndGroupSizeWithOccurences(targetHand,2,HandRanking.DOUBLE_PAIR,2);
     }
 }
