@@ -1,5 +1,6 @@
 package com.javaxpert.books.prodev.katas.poker;
 
+import io.vavr.API;
 import io.vavr.control.Option;
 import org.assertj.vavr.api.VavrAssertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -257,6 +258,27 @@ public class PokerHandsTestsSuite {
         HandChecker checker = new HandChecker();
         VavrAssertions.assertThat(checker.evalForStraightFlush(straightWithAceHigherCardHand))
                 .isNotEqualTo(Some(HandRanking.STRAIGHT_FLUSH));
+    }
+
+    @Test
+    void whenEvaluatingForHighCardGivenAHighCardThenHighCardShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        VavrAssertions.assertThat(checker.evalForHighCard(fooHand))
+                .isEqualTo(Some(HandRanking.HIGH_CARD));
+    }
+
+    @Test
+    void whenEvaluatingForHighCardGivenHandWithDifferentComboThenNoHighCardShoudBeDetected(){
+        HandChecker checker = new HandChecker();
+        // TODO : completes the list...some combos  are missing
+        io.vavr.collection.List<Hand> candidatesHands = io.vavr.collection.List.of(
+                straightHand,straightWithAceHigherCardHand,spadeStraightHand,basicPairHand,twoPairsHand
+        );
+        var checkResults = candidatesHands.map(hand -> checker.evalForHighCard(hand));
+        VavrAssertions.assertThat(checkResults)
+                .filteredOn(handRankings -> handRankings.isDefined() )
+                .size()
+                .isEqualTo(0);
     }
 
 }

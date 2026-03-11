@@ -67,6 +67,16 @@ public class HandChecker {
         return (cardsInARaw(targetHand) && haveSameColor(targetHand)) ? Option.of(HandRanking.STRAIGHT_FLUSH): Option.none();
     }
 
+    public Option<HandRanking> evalForHighCard(Hand targetHand) {
+        HandChecker checker = new HandChecker();
+        boolean isNotFlushOrStrait = !checker.haveSameColor(targetHand) && !checker.cardsInARaw(targetHand) ;
+        boolean doesNotContainMultipleRanks = targetHand.getCards()
+                .groupBy(Card::getRank)
+                .filter((rank, cards) -> cards.size()>=2)
+                .size()==0;
+        return isNotFlushOrStrait && doesNotContainMultipleRanks?Option.of(HandRanking.HIGH_CARD): Option.none();
+    }
+
     private boolean haveSameColor(Hand targetHand) {
         return targetHand.getCards()
                 .groupBy(Card::getColor)
