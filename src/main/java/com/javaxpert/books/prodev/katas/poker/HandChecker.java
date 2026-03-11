@@ -1,8 +1,11 @@
 package com.javaxpert.books.prodev.katas.poker;
 
+import io.vavr.Function1;
 import io.vavr.Tuple;
 import io.vavr.Tuple2;
+import io.vavr.collection.List;
 import io.vavr.control.Option;
+
 import static io.vavr.API.*;
 import static io.vavr.Patterns.$Tuple2;
 
@@ -56,56 +59,46 @@ public class HandChecker {
     }
 
     public Option<HandRanking> evalForStraight(Hand targetHand) {
-
         boolean cardsInSequenceStandardSort = false;
-        var ranksSorted = targetHand.getCards()
-                .map(card -> card.getRank())
-                .sortBy(rank -> rank.ordinal());
-        cardsInSequenceStandardSort =  (ranksSorted.max().get().ordinal() - ranksSorted.min().get().ordinal() == 4);
-
-        var ranksSortedWithAceGreatest = targetHand.getCards()
-                .map(Card::getRank)
-                .map( rank -> {
-                    if(rank.equals( Rank.ACE)){
-                        System.out.println("Ace detected changing value");
-                        return Rank.KING.ordinal()+1;
-                    }
-                    else
-                        return rank.ordinal();
-
-                })
-                ;
-        var  cardsInSequenceAceGreatest = (ranksSortedWithAceGreatest.max().get() - ranksSortedWithAceGreatest.min().get())==4 ;
+        var ranksSorted = mapCardsToIntsAceLowest.apply(targetHand.getCards());
+        cardsInSequenceStandardSort =  cardsInSequence((ranksSorted));
+        var ranksSortedWithAceGreatest = mapCardsToIntsAceGreatest.apply(targetHand.getCards());
+        var  cardsInSequenceAceGreatest = cardsInSequence(ranksSortedWithAceGreatest);
         return (cardsInSequenceStandardSort||cardsInSequenceAceGreatest) ? Option.of(HandRanking.STRAIGHT): Option.none();
     }
 
     public Option<HandRanking> evalForStraightFlush(Hand targetHand) {
+        boolean sameColor = haveSameColor(targetHand);
+        boolean cardsInSequenceStandardSort = false;
+        var ranksSorted = mapCardsToIntsAceLowest.apply(targetHand.getCards());
+        cardsInSequenceStandardSort =  cardsInSequence((ranksSorted));
+        var ranksSortedWithAceGreatest = mapCardsToIntsAceGreatest.apply(targetHand.getCards());
+        var  cardsInSequenceAceGreatest = cardsInSequence(ranksSortedWithAceGreatest);
+        return ((cardsInSequenceStandardSort||cardsInSequenceAceGreatest) && sameColor) ? Option.of(HandRanking.STRAIGHT_FLUSH): Option.none();
+    }
 
-        boolean sameColor = targetHand.getCards()
+    private boolean haveSameColor(Hand targetHand) {
+        return targetHand.getCards()
                 .groupBy(Card::getColor)
                 .filter((color, cards) -> cards.size()==5)
                 .size()==1;
-        boolean cardsInSequenceStandardSort = false;
-        var ranksSorted = targetHand.getCards()
-                .map(card -> card.getRank())
-                .sortBy(rank -> rank.ordinal());
-        cardsInSequenceStandardSort =  (ranksSorted.max().get().ordinal() - ranksSorted.min().get().ordinal() == 4);
-
-        var ranksSortedWithAceGreatest = targetHand.getCards()
-                .map(Card::getRank)
-                .map( rank -> {
-                    if(rank.equals( Rank.ACE)){
-                        System.out.println("Ace detected changing value");
-                        return Rank.KING.ordinal()+1;
-                    }
-                    else
-                        return rank.ordinal();
-
-                })
-                ;
-        var  cardsInSequenceAceGreatest = (ranksSortedWithAceGreatest.max().get() - ranksSortedWithAceGreatest.min().get())==4 ;
-
-        System.out.println("straight  flush :  sameColor="+ sameColor + " Seq std sort= "+ cardsInSequenceStandardSort + "ace  greatest sort = "+ cardsInSequenceAceGreatest);
-        return ((cardsInSequenceStandardSort||cardsInSequenceAceGreatest) && sameColor) ? Option.of(HandRanking.STRAIGHT_FLUSH): Option.none();
     }
+
+    private boolean cardsInSequence(List<Integer> listRanks){
+        return listRanks.max().get()-listRanks.min().get()==4;
+    }
+
+    private final Function1<List<Card>,List<Integer>> mapCardsToIntsAceLowest =
+            (cards -> cards.map(card -> card.getRank().ordinal()) );
+
+    private final Function1<List<Card>,List<Integer>> mapCardsToIntsAceGreatest =
+            (cards -> cards.map(Card::getRank)
+                    .map( rank -> {
+                        if(rank.equals( Rank.ACE)){
+                            System.out.println("Ace detected changing value");
+                            return Rank.KING.ordinal()+1;
+                        }
+                        else
+                            return rank.ordinal();
+                    }));
 }
