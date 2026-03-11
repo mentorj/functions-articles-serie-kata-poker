@@ -31,7 +31,7 @@ public class HandChecker {
                                                                              HandRanking returnedRank,
                                                                              int nbOccurences) {
         return targetHand.getCards()
-                .groupBy(c->c.getRank())
+                .groupBy(Card::getRank)
                 .filter((rank, cards) -> cards.size()==groupSize)
                 .size()==nbOccurences?Option.of(returnedRank): Option.none();
     }
@@ -53,28 +53,18 @@ public class HandChecker {
 
     public Option<HandRanking> evalHandForFlush(Hand targetHand) {
         return targetHand.getCards()
-                .groupBy(c->c.getColor())
+                .groupBy(Card::getColor)
                 .filter((color, cards) ->cards.size()==5 )
                 .size()==1? Option.of(HandRanking.FLUSH): Option.none();
     }
 
     public Option<HandRanking> evalForStraight(Hand targetHand) {
-        boolean cardsInSequenceStandardSort = false;
-        var ranksSorted = mapCardsToIntsAceLowest.apply(targetHand.getCards());
-        cardsInSequenceStandardSort =  cardsInSequence((ranksSorted));
-        var ranksSortedWithAceGreatest = mapCardsToIntsAceGreatest.apply(targetHand.getCards());
-        var  cardsInSequenceAceGreatest = cardsInSequence(ranksSortedWithAceGreatest);
-        return (cardsInSequenceStandardSort||cardsInSequenceAceGreatest) ? Option.of(HandRanking.STRAIGHT): Option.none();
+
+        return cardsInARaw(targetHand) && !haveSameColor(targetHand) ? Option.of(HandRanking.STRAIGHT): Option.none();
     }
 
     public Option<HandRanking> evalForStraightFlush(Hand targetHand) {
-        boolean sameColor = haveSameColor(targetHand);
-        boolean cardsInSequenceStandardSort = false;
-        var ranksSorted = mapCardsToIntsAceLowest.apply(targetHand.getCards());
-        cardsInSequenceStandardSort =  cardsInSequence((ranksSorted));
-        var ranksSortedWithAceGreatest = mapCardsToIntsAceGreatest.apply(targetHand.getCards());
-        var  cardsInSequenceAceGreatest = cardsInSequence(ranksSortedWithAceGreatest);
-        return ((cardsInSequenceStandardSort||cardsInSequenceAceGreatest) && sameColor) ? Option.of(HandRanking.STRAIGHT_FLUSH): Option.none();
+        return (cardsInARaw(targetHand) && haveSameColor(targetHand)) ? Option.of(HandRanking.STRAIGHT_FLUSH): Option.none();
     }
 
     private boolean haveSameColor(Hand targetHand) {
@@ -95,10 +85,17 @@ public class HandChecker {
             (cards -> cards.map(Card::getRank)
                     .map( rank -> {
                         if(rank.equals( Rank.ACE)){
-                            System.out.println("Ace detected changing value");
                             return Rank.KING.ordinal()+1;
                         }
                         else
                             return rank.ordinal();
                     }));
+
+    private boolean cardsInARaw(Hand targetHand) {
+        var ranksSorted = mapCardsToIntsAceLowest.apply(targetHand.getCards());
+        var cardsInSequenceStandardSort =  cardsInSequence((ranksSorted));
+        var ranksSortedWithAceGreatest = mapCardsToIntsAceGreatest.apply(targetHand.getCards());
+        var  cardsInSequenceAceGreatest = cardsInSequence(ranksSortedWithAceGreatest);
+        return cardsInSequenceAceGreatest|| cardsInSequenceStandardSort;
+    }
 }
