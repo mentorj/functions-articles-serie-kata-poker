@@ -5,7 +5,6 @@ import io.vavr.Tuple;
 import io.vavr.Tuple2;
 import io.vavr.collection.List;
 import io.vavr.control.Option;
-
 import static io.vavr.API.*;
 import static io.vavr.Patterns.$Tuple2;
 
@@ -66,8 +65,9 @@ public class HandChecker {
 
         boolean doesNotContainMultipleRanks = matchGroupingConstraints(targetHand,
                 Card::getRank,
-                2,
-                0);
+                1,
+                5);
+
 
         return isNotFlushOrStrait && doesNotContainMultipleRanks?Option.of(HandRanking.HIGH_CARD): Option.none();
     }
@@ -107,6 +107,7 @@ public class HandChecker {
                 .filter(groupableListTuple2 -> groupableListTuple2._2().size()==targetGroupSize)
                 .size()==numberOccurences;
     }
+
     private boolean haveSameColor(Hand targetHand) {
         return matchGroupingConstraints(targetHand, Card::getColor, 5, 1);
     }
