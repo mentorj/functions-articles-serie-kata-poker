@@ -19,21 +19,17 @@ public class HandChecker {
         return filterCardsByColorAndGroupSizeWithOccurences(threeOfAKindHand,
                 3,HandRanking.THREE_OF_A_KIND,1);
     }
-
     public Option<HandRanking> evalHandForFourAkind(Hand targetHand) {
         return filterCardsByColorAndGroupSizeWithOccurences(targetHand,4,HandRanking.FOUR_OF_A_KIND,1);
     }
-
-
-
     private Option<HandRanking> filterCardsByColorAndGroupSizeWithOccurences(Hand targetHand,
                                                                              int groupSize,
                                                                              HandRanking returnedRank,
                                                                              int nbOccurences) {
-        return targetHand.getCards()
-                .groupBy(Card::getRank)
-                .filter((rank, cards) -> cards.size()==groupSize)
-                .size()==nbOccurences?Option.of(returnedRank): Option.none();
+        return matchGroupingConstraints(targetHand,
+                Card::getRank,
+                groupSize,
+                nbOccurences)?Option.of(returnedRank): Option.none();
     }
 
     public Option<HandRanking> evalHandFor2Pairs(Hand targetHand) {
@@ -52,10 +48,7 @@ public class HandChecker {
     }
 
     public Option<HandRanking> evalHandForFlush(Hand targetHand) {
-        return targetHand.getCards()
-                .groupBy(Card::getColor)
-                .filter((color, cards) ->cards.size()==5 )
-                .size()==1? Option.of(HandRanking.FLUSH): Option.none();
+        return haveSameColor(targetHand) && !cardsInARaw(targetHand) ? Option.of(HandRanking.FLUSH): Option.none();
     }
 
     public Option<HandRanking> evalForStraight(Hand targetHand) {
@@ -70,10 +63,12 @@ public class HandChecker {
     public Option<HandRanking> evalForHighCard(Hand targetHand) {
         HandChecker checker = new HandChecker();
         boolean isNotFlushOrStrait = !checker.haveSameColor(targetHand) && !checker.cardsInARaw(targetHand) ;
-        boolean doesNotContainMultipleRanks = targetHand.getCards()
-                .groupBy(Card::getRank)
-                .filter((rank, cards) -> cards.size()>=2)
-                .size()==0;
+
+        boolean doesNotContainMultipleRanks = matchGroupingConstraints(targetHand,
+                Card::getRank,
+                2,
+                0);
+
         return isNotFlushOrStrait && doesNotContainMultipleRanks?Option.of(HandRanking.HIGH_CARD): Option.none();
     }
 
@@ -96,17 +91,24 @@ public class HandChecker {
                 this::evalForStraightFlush
         );
         return evalFunctions.map(fn -> fn.apply(targetHand))
-                .filter(handRankings -> handRankings.isDefined() )
+                .filter(Option::isDefined)
                 .get(0)
                 .get();
 
     }
 
-    private boolean haveSameColor(Hand targetHand) {
+    private boolean matchGroupingConstraints(
+            Hand targetHand,
+            Function1<Card,Groupable> groupingFunction,
+            int targetGroupSize,
+            int numberOccurences) {
         return targetHand.getCards()
-                .groupBy(Card::getColor)
-                .filter((color, cards) -> cards.size()==5)
-                .size()==1;
+                .groupBy(groupingFunction)
+                .filter(groupableListTuple2 -> groupableListTuple2._2().size()==targetGroupSize)
+                .size()==numberOccurences;
+    }
+    private boolean haveSameColor(Hand targetHand) {
+        return matchGroupingConstraints(targetHand, Card::getColor, 5, 1);
     }
 
     private boolean cardsInSequence(List<Integer> listRanks){
