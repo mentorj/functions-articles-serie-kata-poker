@@ -1,8 +1,7 @@
 package com.javaxpert.books.prodev.katas.poker;
 
-import io.vavr.API;
+
 import io.vavr.control.Option;
-import org.assertj.vavr.api.VavrAssertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -143,21 +142,21 @@ public class PokerHandsTestsSuite {
     @Test
     void whenEvaluatingForPairGivenHighCardHandThenNoPairShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandForPair(fooHand))
+        assertThat(checker.evalHandForPair(fooHand))
                 .isNotEqualTo(Some(HandRanking.PAIR));
     }
 
     @Test
     void whenEvaluatingForPairGivenThreeOfKindHandThenNoPairShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandForPair(threeOfAKindHand))
+        assertThat(checker.evalHandForPair(threeOfAKindHand))
                 .isNotEqualTo(Some(HandRanking.PAIR));
     }
 
     @Test
     void whenEvaluatingForThreeOfAkindGivenHandWithThreeOfAKindThenAThreedOfAkindShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(
+        assertThat(
                 checker.evalHandForThreeAKind(threeOfAKindHand))
                 .isEqualTo(Option.of(HandRanking.THREE_OF_A_KIND));
     }
@@ -165,7 +164,7 @@ public class PokerHandsTestsSuite {
     @Test
     void whenEvaluatingForThreeOfAkindGivenHandWithoutThreeOfAKindThenAThreedOfAkindShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(
+        assertThat(
                         checker.evalHandForThreeAKind(fooHand))
                 .isNotEqualTo(Option.of(HandRanking.THREE_OF_A_KIND));
     }
@@ -173,21 +172,21 @@ public class PokerHandsTestsSuite {
     @Test
     void whenEvaluatingFourAKindGivenHandWithFourAKindThenAFourKindShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandForFourAkind(fourAKindHand))
+        assertThat(checker.evalHandForFourAkind(fourAKindHand))
                 .isEqualTo(Option.of(HandRanking.FOUR_OF_A_KIND));
     }
 
     @Test
     void whenEvaluatingFourAKindGivenHandWithoutFourAKindThenAFourKindShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandForFourAkind(fooHand))
+        assertThat(checker.evalHandForFourAkind(fooHand))
                 .isNotEqualTo(Option.of(HandRanking.FOUR_OF_A_KIND));
     }
 
     @Test
     void whenEvaluatingDoublePairsGivenHandWith2PairsThen2PairsShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandFor2Pairs(twoPairsHand))
+        assertThat(checker.evalHandFor2Pairs(twoPairsHand))
                 .isEqualTo(Some(HandRanking.DOUBLE_PAIR));
     }
 
@@ -195,14 +194,14 @@ public class PokerHandsTestsSuite {
     @Test
     void whenEvaluatingDoublePairsGivenHandWithout2PairsThen2PairsShouldNotBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandFor2Pairs(basicPairHand))
+        assertThat(checker.evalHandFor2Pairs(basicPairHand))
                 .isNotEqualTo(Some(HandRanking.DOUBLE_PAIR));
     }
 
     @Test
     void whenEvaluatingForFullGivenHandWithFullCardsThenFullHandShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandForFull(fullHouseHand))
+        assertThat(checker.evalHandForFull(fullHouseHand))
                 .isEqualTo(Some(HandRanking.FULL_HOUSE));
     }
 
@@ -210,60 +209,60 @@ public class PokerHandsTestsSuite {
     @Test
     void whenEvaluatingForFullGivenHandWithoutFullCardsThenFullHandShouldNotBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandForFull(fooHand))
+        assertThat(checker.evalHandForFull(fooHand))
                 .isNotEqualTo(Some(HandRanking.FULL_HOUSE));
-        VavrAssertions.assertThat(checker.evalHandForFull(twoPairsHand))
+        assertThat(checker.evalHandForFull(twoPairsHand))
                 .isNotEqualTo(Some(HandRanking.FULL_HOUSE));
     }
 
     @Test
     void whenEvaluationForFlushGivenHandWithFlushThenFlushShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandForFlush(flushHand))
+        assertThat(checker.evalHandForFlush(flushHand))
                 .isEqualTo(Some(HandRanking.FLUSH));
     }
 
     @Test
     void whenEvaluationForFlushGivenHandWithoutFlushThenFlushShouldNotBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalHandForFlush(fooHand))
+        assertThat(checker.evalHandForFlush(fooHand))
                 .isNotEqualTo(Some(HandRanking.FLUSH));
-        VavrAssertions.assertThat(checker.evalHandForFlush(twoPairsHand))
+        assertThat(checker.evalHandForFlush(twoPairsHand))
                 .isNotEqualTo(Some(HandRanking.FLUSH));
     }
 
     @Test
     void whenEvaluatingForStraightGivenABasicStraightThenStraightShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalForStraight(straightHand))
+        assertThat(checker.evalForStraight(straightHand))
                 .isEqualTo(Some(HandRanking.STRAIGHT));
     }
 
     @Test
     void whenEvaluatingForStraightGivenAStraightWithAceAsHighCardThenStraightShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalForStraight(straightWithAceHigherCardHand))
+        assertThat(checker.evalForStraight(straightWithAceHigherCardHand))
                 .isEqualTo(Some(HandRanking.STRAIGHT));
     }
 
     @Test
     void whenEvaluatingStraightFlushGivenAStraightFlushThenStraightFlushShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalForStraightFlush(spadeStraightHand))
+        assertThat(checker.evalForStraightFlush(spadeStraightHand))
                 .isEqualTo(Some(HandRanking.STRAIGHT_FLUSH));
     }
 
     @Test
     void whenEvaluatingStraightFlushGivenAStraightFlushThenStraightFlushShouldNotBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalForStraightFlush(straightWithAceHigherCardHand))
+        assertThat(checker.evalForStraightFlush(straightWithAceHigherCardHand))
                 .isNotEqualTo(Some(HandRanking.STRAIGHT_FLUSH));
     }
 
     @Test
     void whenEvaluatingForHighCardGivenAHighCardThenHighCardShouldBeDetected(){
         HandChecker checker = new HandChecker();
-        VavrAssertions.assertThat(checker.evalForHighCard(fooHand))
+        assertThat(checker.evalForHighCard(fooHand))
                 .isEqualTo(Some(HandRanking.HIGH_CARD));
     }
 
@@ -274,11 +273,28 @@ public class PokerHandsTestsSuite {
         io.vavr.collection.List<Hand> candidatesHands = io.vavr.collection.List.of(
                 straightHand,straightWithAceHigherCardHand,spadeStraightHand,basicPairHand,twoPairsHand
         );
-        var checkResults = candidatesHands.map(hand -> checker.evalForHighCard(hand));
-        VavrAssertions.assertThat(checkResults)
-                .filteredOn(handRankings -> handRankings.isDefined() )
+        var checkResults = candidatesHands.map(checker::evalForHighCard);
+        assertThat(checkResults)
+                .filteredOn(Option::isDefined)
                 .size()
                 .isEqualTo(0);
     }
 
+    @Test
+    void whenEvaluatingGivenAHandWithHighCardThenHighCardShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        assertThat(checker.evalForHighCard(fooHand)).isDefined();
+    }
+
+    @Test
+    void whenEvaluatingGivenAHandWithoutHighCardThenNoHighCardShouldBeDetected(){
+        HandChecker checker = new HandChecker();
+        io.vavr.collection.List<Hand> candidatesHands = io.vavr.collection.List.of(
+                straightHand,straightWithAceHigherCardHand,spadeStraightHand,basicPairHand,twoPairsHand
+        );
+        var checkResults = candidatesHands.map(checker::evaluateHand);
+        assertThat(checkResults)
+                .doesNotContain(HandRanking.HIGH_CARD);
+
+    }
 }

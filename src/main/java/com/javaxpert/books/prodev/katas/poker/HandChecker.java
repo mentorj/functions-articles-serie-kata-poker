@@ -77,6 +77,31 @@ public class HandChecker {
         return isNotFlushOrStrait && doesNotContainMultipleRanks?Option.of(HandRanking.HIGH_CARD): Option.none();
     }
 
+    /**
+     * the main function for checker, returns the real value for the given  hand
+     * calls all combo evaluation functions & return the only one containing a Some
+     * @param targetHand, hand to evaluate
+     * @return HandRanking, value of the provided hand
+     */
+    public HandRanking evaluateHand(Hand targetHand) {
+        List<Function1<Hand,Option<HandRanking>>> evalFunctions = List.of(
+                this::evalHandForPair,
+                this::evalHandForFlush,
+                this::evalHandForFull,
+                this::evalHandForThreeAKind,
+                this::evalHandForFourAkind,
+                this::evalForHighCard,
+                this::evalHandFor2Pairs,
+                this::evalForStraight,
+                this::evalForStraightFlush
+        );
+        return evalFunctions.map(fn -> fn.apply(targetHand))
+                .filter(handRankings -> handRankings.isDefined() )
+                .get(0)
+                .get();
+
+    }
+
     private boolean haveSameColor(Hand targetHand) {
         return targetHand.getCards()
                 .groupBy(Card::getColor)
